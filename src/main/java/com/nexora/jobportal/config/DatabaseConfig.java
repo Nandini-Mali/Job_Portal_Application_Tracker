@@ -7,7 +7,8 @@ import java.sql.Statement;
 
 public class DatabaseConfig {
 
-    private static final String URL ="jdbc:h2:./data/job_portal_db";
+    private static final String URL =
+            "jdbc:h2:./data/job_portal_db";
 
     private static final String USER = "sa";
 
@@ -18,7 +19,8 @@ public class DatabaseConfig {
 
     public static Connection getConnection() throws SQLException {
 
-        return DriverManager.getConnection(URL,USER,PASSWORD);
+        return DriverManager.getConnection(
+                URL, USER, PASSWORD);
     }
 
     public static void initializeDatabase() throws SQLException {
@@ -63,7 +65,21 @@ public class DatabaseConfig {
             statement.execute(createJobsTable);
             statement.execute(createApplicationsTable);
 
-            System.out.println("Database initialized successfully!");
+            // Migrate old application statuses
+            statement.executeUpdate("""
+                    UPDATE applications
+                    SET status = 'SHORTLISTED'
+                    WHERE status = 'UNDER_REVIEW'
+                    """);
+
+            statement.executeUpdate("""
+                    UPDATE applications
+                    SET status = 'OFFERED'
+                    WHERE status = 'SELECTED'
+                    """);
+
+            System.out.println(
+                    "Database initialized successfully!");
         }
     }
 }

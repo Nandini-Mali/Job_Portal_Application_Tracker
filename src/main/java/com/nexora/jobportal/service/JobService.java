@@ -12,8 +12,8 @@ public class JobService {
 
     private final JobRepository jobRepository;
 
-    public JobService() {
-        this.jobRepository = new JobRepository();
+    public JobService(JobRepository jobRepository) {
+        this.jobRepository = jobRepository;
     }
 
     // Post a new job

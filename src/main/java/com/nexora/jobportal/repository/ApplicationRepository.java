@@ -8,6 +8,7 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.nexora.jobportal.config.DatabaseConfig;
 import com.nexora.jobportal.model.Application;
@@ -15,7 +16,6 @@ import com.nexora.jobportal.model.ApplicationStatus;
 
 public class ApplicationRepository {
 
-    // Save a new application
     public long save(Application application) throws SQLException {
 
         String sql = """
@@ -49,7 +49,30 @@ public class ApplicationRepository {
         throw new SQLException("Application submission failed.");
     }
 
-    // Get applications submitted by a candidate
+    public Optional<Application> findById(long applicationId)
+            throws SQLException {
+
+        String sql = """
+                SELECT * FROM applications
+                WHERE application_id = ?
+                """;
+
+        try (Connection con = DatabaseConfig.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setLong(1, applicationId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return Optional.of(mapApplication(rs));
+                }
+            }
+        }
+
+        return Optional.empty();
+    }
+
     public List<Application> findByEmail(String email)
             throws SQLException {
 
@@ -67,6 +90,7 @@ public class ApplicationRepository {
             ps.setString(1, email);
 
             try (ResultSet rs = ps.executeQuery()) {
+
                 while (rs.next()) {
                     applications.add(mapApplication(rs));
                 }
@@ -76,7 +100,6 @@ public class ApplicationRepository {
         return applications;
     }
 
-    // Get all applicants for a particular job
     public List<Application> findByJobId(long jobId)
             throws SQLException {
 
@@ -94,6 +117,7 @@ public class ApplicationRepository {
             ps.setLong(1, jobId);
 
             try (ResultSet rs = ps.executeQuery()) {
+
                 while (rs.next()) {
                     applications.add(mapApplication(rs));
                 }
@@ -103,7 +127,6 @@ public class ApplicationRepository {
         return applications;
     }
 
-    // Update application status
     public boolean updateStatus(long applicationId,
                                 ApplicationStatus status)
             throws SQLException {
@@ -124,7 +147,6 @@ public class ApplicationRepository {
         }
     }
 
-    // Convert database record into Application object
     private Application mapApplication(ResultSet rs)
             throws SQLException {
 
