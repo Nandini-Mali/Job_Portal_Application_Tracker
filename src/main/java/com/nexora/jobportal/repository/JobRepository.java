@@ -14,7 +14,6 @@ import com.nexora.jobportal.model.Job;
 
 public class JobRepository {
 
-    // Add a new job
     public long save(Job job) throws SQLException {
 
         String sql = """
@@ -51,8 +50,8 @@ public class JobRepository {
         throw new SQLException("Job creation failed.");
     }
 
-    // Get all open jobs
-    public List<Job> findAllOpenJobs() throws SQLException {
+    public List<Job> findAllOpenJobs()
+            throws SQLException {
 
         String sql = """
                 SELECT * FROM jobs
@@ -75,20 +74,24 @@ public class JobRepository {
         return jobs;
     }
 
-    // Search jobs by title or location
-    public List<Job> searchJobs(String keyword) throws SQLException {
+    public List<Job> searchJobs(String keyword)
+            throws SQLException {
 
         String sql = """
                 SELECT * FROM jobs
                 WHERE status = 'OPEN'
                 AND last_date >= CURRENT_DATE
-                AND (LOWER(title) LIKE ?
-                OR LOWER(location) LIKE ?)
+                AND (
+                    LOWER(title) LIKE ?
+                    OR LOWER(location) LIKE ?
+                )
                 ORDER BY job_id DESC
                 """;
 
         List<Job> jobs = new ArrayList<>();
-        String searchValue = "%" + keyword.toLowerCase() + "%";
+
+        String searchValue =
+                "%" + keyword.toLowerCase() + "%";
 
         try (Connection con = DatabaseConfig.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -106,10 +109,11 @@ public class JobRepository {
         return jobs;
     }
 
-    // Find job by ID
-    public Optional<Job> findById(long jobId) throws SQLException {
+    public Optional<Job> findById(long jobId)
+            throws SQLException {
 
-        String sql = "SELECT * FROM jobs WHERE job_id = ?";
+        String sql =
+                "SELECT * FROM jobs WHERE job_id = ?";
 
         try (Connection con = DatabaseConfig.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -126,12 +130,13 @@ public class JobRepository {
         return Optional.empty();
     }
 
-    // Update job status
-    public boolean updateStatus(long jobId, String status)
-            throws SQLException {
+    public boolean updateStatus(
+            long jobId,
+            String status) throws SQLException {
 
         String sql = """
-                UPDATE jobs SET status = ?
+                UPDATE jobs
+                SET status = ?
                 WHERE job_id = ?
                 """;
 
@@ -145,8 +150,8 @@ public class JobRepository {
         }
     }
 
-    // Convert database record into Job object
-    private Job mapJob(ResultSet rs) throws SQLException {
+    private Job mapJob(ResultSet rs)
+            throws SQLException {
 
         Job job = new Job();
 
@@ -157,8 +162,14 @@ public class JobRepository {
         job.setJobType(rs.getString("job_type"));
         job.setSalaryMin(rs.getBigDecimal("salary_min"));
         job.setSalaryMax(rs.getBigDecimal("salary_max"));
-        job.setLastDate(rs.getObject("last_date",
-                java.time.LocalDate.class));
+
+        job.setLastDate(
+                rs.getObject(
+                        "last_date",
+                        java.time.LocalDate.class
+                )
+        );
+
         job.setDescription(rs.getString("description"));
         job.setStatus(rs.getString("status"));
 

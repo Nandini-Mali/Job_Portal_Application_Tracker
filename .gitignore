@@ -7,16 +7,23 @@ build/
 .project
 .settings/
 
-# IntelliJ
+# IntelliJ IDEA
 .idea/
+*.iml
 
 # Database
 *.mv.db
 *.trace.db
+*.lock.db
 
 # Logs
 *.log
 
-# OS
+# OS generated files
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak

@@ -7,23 +7,34 @@ import java.sql.Statement;
 
 public class DatabaseConfig {
 
-    private static final String URL =
+    private static final String DEFAULT_URL =
             "jdbc:h2:./data/job_portal_db";
 
     private static final String USER = "sa";
-
     private static final String PASSWORD = "";
 
     private DatabaseConfig() {
     }
 
-    public static Connection getConnection() throws SQLException {
-
-        return DriverManager.getConnection(
-                URL, USER, PASSWORD);
+    private static String getUrl() {
+        return System.getProperty(
+                "jobportal.db.url",
+                DEFAULT_URL
+        );
     }
 
-    public static void initializeDatabase() throws SQLException {
+    public static Connection getConnection()
+            throws SQLException {
+
+        return DriverManager.getConnection(
+                getUrl(),
+                USER,
+                PASSWORD
+        );
+    }
+
+    public static void initializeDatabase()
+            throws SQLException {
 
         String createJobsTable = """
                 CREATE TABLE IF NOT EXISTS jobs (
@@ -65,7 +76,6 @@ public class DatabaseConfig {
             statement.execute(createJobsTable);
             statement.execute(createApplicationsTable);
 
-            // Migrate old application statuses
             statement.executeUpdate("""
                     UPDATE applications
                     SET status = 'SHORTLISTED'
@@ -79,7 +89,8 @@ public class DatabaseConfig {
                     """);
 
             System.out.println(
-                    "Database initialized successfully!");
+                    "Database initialized successfully!"
+            );
         }
     }
 }

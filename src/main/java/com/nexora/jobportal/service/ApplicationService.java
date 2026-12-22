@@ -20,17 +20,16 @@ public class ApplicationService {
             ApplicationRepository applicationRepository,
             JobRepository jobRepository) {
 
+        if (applicationRepository == null || jobRepository == null) {
+            throw new IllegalArgumentException(
+                    "Repositories are required.");
+        }
+
         this.applicationRepository = applicationRepository;
         this.jobRepository = jobRepository;
     }
 
-    public long applyForJob(Application application)
-            throws SQLException {
-
-        if (application == null) {
-            throw new IllegalArgumentException(
-                    "Application details are required.");
-        }
+    public long applyForJob(Application application) throws SQLException {
 
         ValidationService.validateApplication(application);
 
@@ -44,26 +43,34 @@ public class ApplicationService {
         Job job = optionalJob.get();
 
         if (!"OPEN".equalsIgnoreCase(job.getStatus())) {
-            throw new IllegalArgumentException(
-                    "This job is closed.");
+            throw new IllegalArgumentException("This job is closed.");
         }
 
-        if (job.getLastDate().isBefore(LocalDate.now())) {
+        if (job.getLastDate() == null
+                || job.getLastDate().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException(
                     "Application deadline has passed.");
         }
 
+        application.setCandidateName(
+                application.getCandidateName().trim());
+
+        application.setEmail(application.getEmail().trim().toLowerCase());
+
+        application.setPhone(application.getPhone().trim());
+
+        application.setResume(application.getResume().trim());
+
         application.setStatus(ApplicationStatus.APPLIED);
 
         try {
-
             return applicationRepository.save(application);
 
         } catch (SQLException e) {
 
             if ("23505".equals(e.getSQLState())) {
                 throw new IllegalArgumentException(
-                        "You have already applied for this job.");
+                        "You have already applied for this job.", e);
             }
 
             throw e;
@@ -75,7 +82,8 @@ public class ApplicationService {
 
         ValidationService.validateEmail(email);
 
-        return applicationRepository.findByEmail(email.trim());
+        return applicationRepository.findByEmail(
+                email.trim().toLowerCase());
     }
 
     public List<Application> getApplicantsByJobId(long jobId)
@@ -83,6 +91,12 @@ public class ApplicationService {
 
         if (jobId <= 0) {
             throw new IllegalArgumentException("Invalid job ID.");
+        }
+
+        Optional<Job> job = jobRepository.findById(jobId);
+
+        if (job.isEmpty()) {
+            throw new IllegalArgumentException("Job not found.");
         }
 
         return applicationRepository.findByJobId(jobId);
@@ -112,11 +126,16 @@ public class ApplicationService {
         if (!isValidTransition(currentStatus, newStatus)) {
             throw new IllegalArgumentException(
                     "Invalid status transition: "
-                    + currentStatus + " to " + newStatus);
+                            + currentStatus + " to " + newStatus);
         }
 
-        applicationRepository.updateStatus(
+        boolean updated = applicationRepository.updateStatus(
                 applicationId, newStatus);
+
+        if (!updated) {
+            throw new IllegalArgumentException(
+                    "Unable to update application status.");
+        }
     }
 
     public boolean isValidTransition(
@@ -143,8 +162,6 @@ public class ApplicationService {
 
             case OFFERED:
             case REJECTED:
-                return false;
-
             default:
                 return false;
         }

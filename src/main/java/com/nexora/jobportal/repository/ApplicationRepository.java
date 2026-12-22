@@ -16,7 +16,8 @@ import com.nexora.jobportal.model.ApplicationStatus;
 
 public class ApplicationRepository {
 
-    public long save(Application application) throws SQLException {
+    public long save(Application application)
+            throws SQLException {
 
         String sql = """
                 INSERT INTO applications
@@ -35,7 +36,11 @@ public class ApplicationRepository {
             ps.setString(4, application.getPhone());
             ps.setString(5, application.getResume());
             ps.setString(6, application.getCoverNote());
-            ps.setString(7, ApplicationStatus.APPLIED.name());
+
+            ps.setString(
+                    7,
+                    ApplicationStatus.APPLIED.name()
+            );
 
             ps.executeUpdate();
 
@@ -46,11 +51,13 @@ public class ApplicationRepository {
             }
         }
 
-        throw new SQLException("Application submission failed.");
+        throw new SQLException(
+                "Application submission failed."
+        );
     }
 
-    public Optional<Application> findById(long applicationId)
-            throws SQLException {
+    public Optional<Application> findById(
+            long applicationId) throws SQLException {
 
         String sql = """
                 SELECT * FROM applications
@@ -63,7 +70,6 @@ public class ApplicationRepository {
             ps.setLong(1, applicationId);
 
             try (ResultSet rs = ps.executeQuery()) {
-
                 if (rs.next()) {
                     return Optional.of(mapApplication(rs));
                 }
@@ -82,7 +88,8 @@ public class ApplicationRepository {
                 ORDER BY applied_at DESC
                 """;
 
-        List<Application> applications = new ArrayList<>();
+        List<Application> applications =
+                new ArrayList<>();
 
         try (Connection con = DatabaseConfig.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -90,7 +97,6 @@ public class ApplicationRepository {
             ps.setString(1, email);
 
             try (ResultSet rs = ps.executeQuery()) {
-
                 while (rs.next()) {
                     applications.add(mapApplication(rs));
                 }
@@ -109,7 +115,8 @@ public class ApplicationRepository {
                 ORDER BY applied_at DESC
                 """;
 
-        List<Application> applications = new ArrayList<>();
+        List<Application> applications =
+                new ArrayList<>();
 
         try (Connection con = DatabaseConfig.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -117,7 +124,6 @@ public class ApplicationRepository {
             ps.setLong(1, jobId);
 
             try (ResultSet rs = ps.executeQuery()) {
-
                 while (rs.next()) {
                     applications.add(mapApplication(rs));
                 }
@@ -127,9 +133,9 @@ public class ApplicationRepository {
         return applications;
     }
 
-    public boolean updateStatus(long applicationId,
-                                ApplicationStatus status)
-            throws SQLException {
+    public boolean updateStatus(
+            long applicationId,
+            ApplicationStatus status) throws SQLException {
 
         String sql = """
                 UPDATE applications
@@ -153,28 +159,46 @@ public class ApplicationRepository {
         Application application = new Application();
 
         application.setApplicationId(
-                rs.getLong("application_id"));
+                rs.getLong("application_id")
+        );
 
-        application.setJobId(rs.getLong("job_id"));
+        application.setJobId(
+                rs.getLong("job_id")
+        );
 
         application.setCandidateName(
-                rs.getString("candidate_name"));
+                rs.getString("candidate_name")
+        );
 
-        application.setEmail(rs.getString("email"));
+        application.setEmail(
+                rs.getString("email")
+        );
 
-        application.setPhone(rs.getString("phone"));
+        application.setPhone(
+                rs.getString("phone")
+        );
 
-        application.setResume(rs.getString("resume"));
+        application.setResume(
+                rs.getString("resume")
+        );
 
-        application.setCoverNote(rs.getString("cover_note"));
+        application.setCoverNote(
+                rs.getString("cover_note")
+        );
 
         application.setStatus(
-                ApplicationStatus.valueOf(rs.getString("status")));
+                ApplicationStatus.valueOf(
+                        rs.getString("status")
+                )
+        );
 
-        Timestamp timestamp = rs.getTimestamp("applied_at");
+        Timestamp timestamp =
+                rs.getTimestamp("applied_at");
 
         if (timestamp != null) {
-            application.setAppliedAt(timestamp.toLocalDateTime());
+            application.setAppliedAt(
+                    timestamp.toLocalDateTime()
+            );
         }
 
         return application;
